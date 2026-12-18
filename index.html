@@ -6,276 +6,487 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101827">
 <title>Trend Levels Alert</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:18px;background:#101827;color:white;font-family:Arial}
-h2{color:#55d69e}
-.card{background:#1e293b;padding:18px;border-radius:14px;margin:14px 0}
-.label{color:#9ca3af;font-size:13px}
-.value{font-size:23px;font-weight:bold;margin:9px 0}
-.green{color:#22c55e}
-.red{color:#fb7185}
-button{width:100%;padding:14px;margin-top:10px;border:0;
-border-radius:10px;background:#16a34a;color:white;font-size:16px}
-.stop{background:#475569}
-.blue{background:#2563eb}
-#history{font-size:14px;line-height:1.8}
+body{
+  margin:0;
+  padding:18px;
+  background:#101827;
+  color:#f5f7fb;
+  font-family:Arial,sans-serif;
+}
+.container{max-width:520px;margin:auto}
+h1{text-align:center;font-size:25px}
+.subtitle{text-align:center;color:#aab5c5;font-size:13px}
+.panel{
+  background:#1c293b;
+  border:1px solid #34445b;
+  border-radius:14px;
+  padding:16px;
+  margin:14px 0;
+}
+.label{color:#aab5c5;font-size:13px}
+.value{font-size:19px;font-weight:bold;margin-top:7px}
+.green{color:#42e58a}
+.red{color:#ff6376}
+.yellow{color:#ffd166}
+button{
+  width:100%;
+  border:0;
+  border-radius:10px;
+  padding:15px;
+  margin-top:10px;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.start{background:#21c77a;color:#082116}
+.stop{background:#e45b68;color:white}
+.enable{background:#3c78d8;color:white}
+.small{font-size:12px;color:#aab5c5;line-height:1.6}
+#history{padding-left:20px;line-height:1.8}
+hr{border:0;border-top:1px solid #34445b}
 </style>
 </head>
+
 <body>
+<div class="container">
 
-<h2>TREND LEVELS ALERT</h2>
-<div class="label">BINANCE FUTURES · BTWUSDT · 1 PHÚT</div>
+<h1>📡 TREND LEVELS ALERT</h1>
+<div class="subtitle">ChartPrime • Binance Futures • BTWUSDT • 1m</div>
 
-<div class="card">
-<div class="label">TRẠNG THÁI</div>
-<div id="status" class="value">CHƯA BẮT ĐẦU</div>
-<div class="label" id="last">Chưa có dữ liệu</div>
+<div class="panel">
+  <div class="label">TRẠNG THÁI KẾT NỐI</div>
+  <div class="value yellow" id="status">CHƯA KHỞI ĐỘNG</div>
+  <hr>
+  <div class="label">CẶP GIÁ</div>
+  <div class="value">BTWUSDT</div>
+  <br>
+  <div class="label">KHUNG THỜI GIAN</div>
+  <div class="value">1 phút</div>
+  <br>
+  <div class="label">GIÁ HIỆN TẠI</div>
+  <div class="value" id="price">--</div>
+  <br>
+  <div class="label">TÍN HIỆU GẦN NHẤT</div>
+  <div class="value yellow" id="signal">CHƯA CÓ TÍN HIỆU</div>
+  <br>
+  <div class="label">THỜI GIAN CẬP NHẬT</div>
+  <div class="value" id="updated">--</div>
 </div>
 
-<div class="card">
-<div class="label">TÍN HIỆU MỚI NHẤT</div>
-<div id="signal" class="value">ĐANG CHỜ TÍN HIỆU</div>
-<div class="label" id="signalTime">---</div>
+<div class="panel">
+  <button class="enable" id="enableBtn" onclick="enableAlerts()">
+    🔔 BẬT QUYỀN THÔNG BÁO VÀ ÂM THANH
+  </button>
+
+  <button class="start" onclick="startMonitor()">
+    ▶ BẮT ĐẦU GIÁM SÁT
+  </button>
+
+  <button class="stop" onclick="stopMonitor()">
+    ■ DỪNG GIÁM SÁT
+  </button>
+
+  <div class="small" id="permission" style="margin-top:12px">
+    Quyền thông báo: chưa kiểm tra
+  </div>
 </div>
 
-<div class="card">
-<div class="label">LỊCH SỬ CẢNH BÁO</div>
-<div id="history">Chưa có tín hiệu</div>
+<div class="panel">
+  <div class="label">LỊCH SỬ TÍN HIỆU</div>
+  <ul id="history">
+    <li>Chưa ghi nhận tín hiệu mới.</li>
+  </ul>
 </div>
 
-<button onclick="enableAlerts()" class="blue">
-BẬT ÂM THANH VÀ THÔNG BÁO
-</button>
+<div class="panel small">
+  <b>Nguyên tắc hoạt động</b><br>
+  ⇗ Mũi tên xanh: tín hiệu tăng.<br>
+  ⇘ Mũi tên đỏ: tín hiệu giảm.<br><br>
+  Ứng dụng chỉ theo dõi tín hiệu, không thực hiện giao dịch.
+  Dữ liệu được lấy từ Binance Futures.
+</div>
 
-<button onclick="startMonitor()">
-BẮT ĐẦU GIÁM SÁT
-</button>
-
-<button onclick="stopMonitor()" class="stop">
-DỪNG GIÁM SÁT
-</button>
+</div>
 
 <script>
-const SYMBOL="BTWUSDT";
-const API="https://fapi.binance.com/fapi/v1/klines";
-const LENGTH=30;
-const INTERVAL=1000;
+const SYMBOL = "btwusdt";
+const INTERVAL = "1m";
+const LENGTH = 30;
 
-let timer=null;
-let running=false;
-let audio=null;
-let alertsEnabled=false;
-let initialized=false;
-let lastSignalKey=null;
+let socket = null;
+let candles = [];
+let running = false;
+let audioContext = null;
+let audioReady = false;
+let lastAlertKey = "";
+let previousLiveTrend = null;
+let reconnectTimer = null;
 
-function calculateTrend(candles){
-  let trend=null;
-  const result=[];
+const $ = id => document.getElementById(id);
 
-  for(let i=0;i<candles.length;i++){
-    const start=Math.max(0,i-LENGTH+1);
-    let highest=-Infinity;
-    let lowest=Infinity;
+function setStatus(message, color="yellow"){
+  $("status").innerText = message;
+  $("status").className = "value " + color;
+}
 
-    for(let j=start;j<=i;j++){
-      highest=Math.max(highest,candles[j].high);
-      lowest=Math.min(lowest,candles[j].low);
+function updateTime(){
+  $("updated").innerText =
+    new Date().toLocaleTimeString("vi-VN");
+}
+
+function playSound(){
+  if(!audioReady || !audioContext) return;
+
+  try{
+    const now = audioContext.currentTime;
+    const notes = [880, 1175, 880];
+
+    notes.forEach((frequency, index)=>{
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+
+      oscillator.type = "sine";
+      oscillator.frequency.value = frequency;
+
+      gain.gain.setValueAtTime(0.0001, now + index*0.22);
+      gain.gain.exponentialRampToValueAtTime(
+        0.25, now + index*0.22 + 0.03
+      );
+      gain.gain.exponentialRampToValueAtTime(
+        0.0001, now + index*0.22 + 0.18
+      );
+
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
+
+      oscillator.start(now + index*0.22);
+      oscillator.stop(now + index*0.22 + 0.2);
+    });
+  }catch(error){
+    console.log("Lỗi âm thanh:", error);
+  }
+}
+
+async function enableAlerts(){
+  try{
+    const AudioCtx =
+      window.AudioContext || window.webkitAudioContext;
+
+    if(AudioCtx){
+      audioContext = new AudioCtx();
+      await audioContext.resume();
+      audioReady = true;
+      playSound();
     }
 
-    const previousTrend=trend;
+    if("Notification" in window){
+      const result = await Notification.requestPermission();
 
-    if(highest===candles[i].high) trend=true;
-    if(lowest===candles[i].low) trend=false;
+      $("permission").innerText =
+        "Quyền thông báo: " + result;
+    }else{
+      $("permission").innerText =
+        "Trình duyệt không hỗ trợ thông báo.";
+    }
 
-    let signal=null;
+    alert("Đã thực hiện yêu cầu bật âm thanh và thông báo. Hãy kiểm tra quyền của trình duyệt.");
+  }catch(error){
+    alert("Không thể bật âm thanh hoặc thông báo: " + error.message);
+  }
+}
 
-    if(previousTrend!==null && trend!==previousTrend){
-      signal=trend ? "UP" : "DOWN";
+function notifySignal(direction, candleTime){
+  const isUp = direction === "UP";
+  const arrow = isUp ? "⇗" : "⇘";
+  const message = isUp
+    ? "Xuất hiện tín hiệu tăng"
+    : "Xuất hiện tín hiệu giảm";
+
+  $("signal").innerText =
+    arrow + " " + message;
+
+  $("signal").className =
+    "value " + (isUp ? "green" : "red");
+
+  playSound();
+
+  if(navigator.vibrate){
+    navigator.vibrate([250,100,250]);
+  }
+
+  if("Notification" in window &&
+     Notification.permission === "granted"){
+    try{
+      new Notification("TREND LEVELS ALERT " + arrow,{
+        body: message + " • BTWUSDT • 1m",
+        tag: "trend-" + candleTime + "-" + direction
+      });
+    }catch(error){
+      console.log("Thông báo lỗi:",error);
+    }
+  }
+
+  const time = new Date(candleTime)
+    .toLocaleTimeString("vi-VN");
+
+  const history = $("history");
+
+  if(history.children.length === 1 &&
+     history.children[0].innerText.includes("Chưa ghi")){
+    history.innerHTML = "";
+  }
+
+  const item = document.createElement("li");
+  item.style.color = isUp ? "#42e58a" : "#ff6376";
+  item.innerText = arrow + " " + message + " – " + time;
+  history.prepend(item);
+
+  while(history.children.length > 30){
+    history.removeChild(history.lastChild);
+  }
+}
+
+/*
+  Mô phỏng điều kiện trend của ChartPrime:
+  - Highest trong 30 nến: trend = true
+  - Lowest trong 30 nến: trend = false
+  - Điều kiện mũi tên:
+    trend và không phải trend trước đó => UP
+    trend trước đó và không phải trend => DOWN
+*/
+
+function calculateTrend(data){
+  let trend = false;
+  const result = [];
+
+  for(let i=0; i<data.length; i++){
+    const start = Math.max(0, i-LENGTH+1);
+    const windowData = data.slice(start, i+1);
+
+    const highest = Math.max(...windowData.map(x=>x.high));
+    const lowest = Math.min(...windowData.map(x=>x.low));
+
+    const oldTrend = trend;
+
+    if(data[i].high === highest){
+      trend = true;
+    }
+
+    if(data[i].low === lowest){
+      trend = false;
+    }
+
+    let signal = null;
+
+    if(trend && !oldTrend){
+      signal = "UP";
+    }
+
+    if(oldTrend && !trend){
+      signal = "DOWN";
     }
 
     result.push({
-      time:candles[i].time,
-      trend:trend,
-      signal:signal
+      time:data[i].time,
+      trend,
+      signal
     });
   }
 
   return result;
 }
 
-function playSound(direction){
-  if(!alertsEnabled || !audio) return;
+async function loadHistory(){
+  const url =
+    "https://fapi.binance.com/fapi/v1/klines" +
+    "?symbol=BTWUSDT&interval=1m&limit=200";
 
-  const frequencies=direction==="UP"
-    ? [880,1175,1397]
-    : [660,523,392];
+  const response = await fetch(url);
 
-  let start=audio.currentTime;
-
-  frequencies.forEach((frequency,i)=>{
-    const oscillator=audio.createOscillator();
-    const gain=audio.createGain();
-
-    oscillator.type="sine";
-    oscillator.frequency.value=frequency;
-    gain.gain.setValueAtTime(0.001,start+i*0.22);
-    gain.gain.linearRampToValueAtTime(0.22,start+i*0.22+0.03);
-    gain.gain.exponentialRampToValueAtTime(
-      0.001,start+i*0.22+0.19
-    );
-
-    oscillator.connect(gain);
-    gain.connect(audio.destination);
-
-    oscillator.start(start+i*0.22);
-    oscillator.stop(start+i*0.22+0.2);
-  });
-}
-
-function vibrate(){
-  if(navigator.vibrate){
-    navigator.vibrate([250,120,250]);
+  if(!response.ok){
+    throw new Error("Binance trả về lỗi HTTP " + response.status);
   }
+
+  const raw = await response.json();
+
+  candles = raw.map(k=>({
+    time:Number(k[0]),
+    open:Number(k[1]),
+    high:Number(k[2]),
+    low:Number(k[3]),
+    close:Number(k[4]),
+    volume:Number(k[5])
+  }));
+
+  const trends = calculateTrend(candles);
+
+  previousLiveTrend =
+    trends.length > 1
+      ? trends[trends.length-2].trend
+      : false;
+
+  const latest = candles[candles.length-1];
+
+  $("price").innerText = latest.close;
+  updateTime();
 }
 
-function notify(direction,time){
-  const isUp=direction==="UP";
-  const title=isUp
-    ? "TREND LEVELS - TÍN HIỆU TĂNG"
-    : "TREND LEVELS - TÍN HIỆU GIẢM";
+function processLiveCandle(k){
+  const candle = {
+    time:Number(k.t),
+    open:Number(k.o),
+    high:Number(k.h),
+    low:Number(k.l),
+    close:Number(k.c),
+    volume:Number(k.v)
+  };
 
-  const message=isUp
-    ? "Xuất hiện mũi tên xanh hướng lên trên BTWUSDT."
-    : "Xuất hiện mũi tên đỏ hướng xuống trên BTWUSDT.";
+  let index = candles.findIndex(x=>x.time===candle.time);
 
-  document.getElementById("signal").innerText=
-    isUp ? "↑ MŨI TÊN XANH" : "↓ MŨI TÊN ĐỎ";
-
-  document.getElementById("signal").className=
-    isUp ? "value green" : "value red";
-
-  document.getElementById("signalTime").innerText=
-    new Date(time).toLocaleString("vi-VN");
-
-  const history=document.getElementById("history");
-  const item=document.createElement("div");
-  item.innerText=
-    new Date().toLocaleTimeString("vi-VN")+" - "+title;
-  history.prepend(item);
-
-  playSound(direction);
-  vibrate();
-
-  if("Notification" in window &&
-     Notification.permission==="granted"){
-    new Notification(title,{
-      body:message,
-      tag:"trend-"+direction+"-"+time
-    });
+  if(index >= 0){
+    candles[index] = candle;
+  }else{
+    candles.push(candle);
   }
-}
 
-async function enableAlerts(){
-  try{
-    const AudioContextClass=
-      window.AudioContext||window.webkitAudioContext;
+  if(candles.length > 220){
+    candles = candles.slice(-220);
+  }
 
-    if(!AudioContextClass){
-      alert("Trình duyệt không hỗ trợ âm thanh.");
-      return;
+  const trends = calculateTrend(candles);
+
+  const latestTrend = trends[trends.length-1];
+  const previous = trends.length > 1
+    ? trends[trends.length-2].trend
+    : false;
+
+  $("price").innerText = candle.close;
+  updateTime();
+
+  /*
+    So sánh trend hiện tại với trend của nến trước.
+    Mỗi chiều tín hiệu chỉ báo một lần trên một nến.
+  */
+
+  let direction = null;
+
+  if(latestTrend.trend && !previous){
+    direction = "UP";
+  }
+
+  if(previous && !latestTrend.trend){
+    direction = "DOWN";
+  }
+
+  if(direction){
+    const key = candle.time + "-" + direction;
+
+    if(key !== lastAlertKey){
+      lastAlertKey = key;
+      notifySignal(direction,candle.time);
     }
+  }
+}
 
-    audio=new AudioContextClass();
-    await audio.resume();
+function connectWebSocket(){
+  if(!running) return;
 
-    if("Notification" in window){
-      if(Notification.permission==="default"){
-        await Notification.requestPermission();
+  if(socket){
+    try{socket.close()}catch(e){}
+  }
+
+  setStatus("ĐANG KẾT NỐI BINANCE","yellow");
+
+  const url =
+    "wss://fstream.binance.com/ws/" +
+    SYMBOL + "@kline_" + INTERVAL;
+
+  socket = new WebSocket(url);
+
+  socket.onopen = ()=>{
+    if(!running) return;
+    setStatus("ĐANG GIÁM SÁT","green");
+  };
+
+  socket.onmessage = event=>{
+    if(!running) return;
+
+    try{
+      const data = JSON.parse(event.data);
+
+      if(data.k){
+        processLiveCandle(data.k);
       }
+    }catch(error){
+      console.log("Lỗi dữ liệu:",error);
     }
+  };
 
-    alertsEnabled=true;
-    playSound("UP");
+  socket.onerror = ()=>{
+    setStatus("LỖI KẾT NỐI","red");
+  };
 
-    alert("Đã bật âm thanh. Quyền thông báo: "+
-      ("Notification" in window
-      ? Notification.permission
-      : "Không hỗ trợ"));
-  }catch(error){
-    alert("Không thể bật âm thanh hoặc thông báo: "+error.message);
-  }
+  socket.onclose = ()=>{
+    if(running){
+      setStatus("MẤT KẾT NỐI – ĐANG THỬ LẠI","yellow");
+
+      clearTimeout(reconnectTimer);
+      reconnectTimer = setTimeout(()=>{
+        if(running) connectWebSocket();
+      },3000);
+    }
+  };
 }
 
-async function checkData(){
-  try{
-    const url=API+
-      "?symbol="+SYMBOL+
-      "&interval=1m&limit=100";
-
-    const response=await fetch(url,{cache:"no-store"});
-    if(!response.ok) throw new Error("Lỗi kết nối Binance");
-
-    const raw=await response.json();
-
-    const candles=raw.map(k=>({
-      time:Number(k[0]),
-      high:Number(k[2]),
-      low:Number(k[3])
-    }));
-
-    const trends=calculateTrend(candles);
-    const latest=trends[trends.length-1];
-
-    document.getElementById("status").innerText=
-      "ĐANG GIÁM SÁT";
-    document.getElementById("status").className="value green";
-
-    document.getElementById("last").innerText=
-      "Cập nhật: "+new Date().toLocaleTimeString("vi-VN");
-
-    if(!initialized){
-      if(latest.signal){
-        lastSignalKey=latest.time+"-"+latest.signal;
-      }
-      initialized=true;
-      return;
-    }
-
-    if(latest.signal){
-      const key=latest.time+"-"+latest.signal;
-
-      if(key!==lastSignalKey){
-        lastSignalKey=key;
-        notify(latest.signal,latest.time);
-      }
-    }
-
-  }catch(error){
-    document.getElementById("status").innerText=
-      "MẤT KẾT NỐI";
-    document.getElementById("status").className="value red";
-    document.getElementById("last").innerText=error.message;
-  }
-}
-
-function startMonitor(){
+async function startMonitor(){
   if(running) return;
-  running=true;
-  initialized=false;
-  lastSignalKey=null;
-  checkData();
-  timer=setInterval(checkData,INTERVAL);
+
+  running = true;
+  lastAlertKey = "";
+
+  try{
+    setStatus("ĐANG TẢI DỮ LIỆU","yellow");
+
+    await loadHistory();
+
+    if(!running) return;
+
+    connectWebSocket();
+
+  }catch(error){
+    running = false;
+    setStatus("KHÔNG TẢI ĐƯỢC DỮ LIỆU","red");
+
+    alert(
+      "Không thể kết nối Binance.\n\n" +
+      error.message +
+      "\n\nHãy kiểm tra lại mã cặp BTWUSDT và kết nối mạng."
+    );
+  }
 }
 
 function stopMonitor(){
-  running=false;
-  if(timer) clearInterval(timer);
-  timer=null;
-  document.getElementById("status").innerText="ĐÃ DỪNG";
+  running = false;
+
+  clearTimeout(reconnectTimer);
+
+  if(socket){
+    socket.onclose = null;
+    socket.close();
+    socket = null;
+  }
+
+  setStatus("ĐÃ DỪNG GIÁM SÁT","red");
 }
+
+window.addEventListener("beforeunload",()=>{
+  running = false;
+  if(socket) socket.close();
+});
 
 </script>
 </body>
 </html>
-
