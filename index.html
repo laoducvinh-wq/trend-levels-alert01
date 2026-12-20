@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -6,235 +7,686 @@
 <meta name="theme-color" content="#101827">
 <title>Trend Levels Alert</title>
 <style>
-*{box-sizing:border-box}body{margin:0;padding:16px;background:#101827;color:#f4f7fb;font:15px Arial,sans-serif}
-main{max-width:540px;margin:auto}h1{text-align:center;font-size:24px}.sub{text-align:center;color:#aab6c7;font-size:13px;margin-bottom:16px}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:#101827;color:#f4f7fb;font:15px Arial,sans-serif}
+main{max-width:540px;margin:auto}
+h1{text-align:center;font-size:23px}
+.sub{text-align:center;color:#aab6c7;font-size:12px;margin-bottom:16px}
 .card{background:#1c293b;border:1px solid #35465d;border-radius:14px;padding:16px;margin:12px 0}
-.label{font-size:12px;color:#aab6c7;margin-top:10px}.value{font-size:19px;font-weight:700;margin-top:5px;overflow-wrap:anywhere}
-.green{color:#4be28d}.red{color:#ff697b}.yellow{color:#ffd166}
+.label{font-size:12px;color:#aab6c7;margin-top:10px}
+.value{font-size:19px;font-weight:700;margin-top:5px;overflow-wrap:anywhere}
+.green{color:#4be28d}
+.red{color:#ff697b}
+.yellow{color:#ffd166}
 button{width:100%;border:0;border-radius:10px;padding:14px;margin:6px 0;font-weight:700;font-size:15px}
-.enable{background:#397bd8;color:white}.start{background:#20c77b;color:#082416}.stop{background:#e45b68;color:white}
-.small{font-size:12px;color:#b5c0ce;line-height:1.55}hr{border:0;border-top:1px solid #35465d;margin:14px 0}
-ul{padding-left:20px;line-height:1.7}li{margin:5px 0}
+.enable{background:#397bd8;color:white}
+.start{background:#20c77b;color:#082416}
+.stop{background:#e45b68;color:white}
+.small{font-size:12px;color:#b5c0ce;line-height:1.6}
+hr{border:0;border-top:1px solid #35465d;margin:14px 0}
+ul{padding-left:20px;line-height:1.7}
+li{margin:5px 0}
+.debug{font-size:12px;line-height:1.8;color:#d1dbea;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
 <main>
+
 <h1>📡 TREND LEVELS ALERT</h1>
-<div class="sub">ChartPrime • Binance USDⓈ-M Futures • BTWUSDT • 1 phút</div>
+<div class="sub">
+ChartPrime Custom • Binance USDⓈ-M Futures • BTWUSDT • 1 phút
+</div>
+
 <section class="card">
- <div class="label">TRẠNG THÁI</div><div id="status" class="value yellow">CHƯA KHỞI ĐỘNG</div>
- <div class="label">GIÁ GIAO DỊCH MỚI NHẤT</div><div id="price" class="value">--</div>
- <div class="label">TÍN HIỆU GẦN NHẤT</div><div id="signal" class="value yellow">CHƯA CÓ TÍN HIỆU MỚI</div>
- <div class="label">DỮ LIỆU NHẬN LÚC</div><div id="updated" class="value">--</div>
- <div class="label">TRẠNG THÁI ÂM THANH / THÔNG BÁO</div><div id="permission" class="small">Chưa bật âm thanh.</div>
+ <div class="label">TRẠNG THÁI</div>
+ <div id="status" class="value yellow">CHƯA KHỞI ĐỘNG</div>
+
+ <div class="label">GIÁ GIAO DỊCH MỚI NHẤT</div>
+ <div id="price" class="value">--</div>
+
+ <div class="label">XU HƯỚNG ĐANG TÍNH</div>
+ <div id="trend" class="value yellow">CHƯA XÁC ĐỊNH</div>
+
+ <div class="label">TÍN HIỆU GẦN NHẤT</div>
+ <div id="signal" class="value yellow">CHƯA CÓ TÍN HIỆU MỚI</div>
+
+ <div class="label">DỮ LIỆU NHẬN LÚC</div>
+ <div id="updated" class="value">--</div>
+
+ <div class="label">TRẠNG THÁI ÂM THANH / THÔNG BÁO</div>
+ <div id="permission" class="small">Chưa bật âm thanh.</div>
 </section>
+
 <section class="card">
- <button class="enable" id="enableBtn">🔔 BẬT ÂM THANH VÀ QUYỀN THÔNG BÁO</button>
- <button class="start" id="startBtn">▶ BẮT ĐẦU GIÁM SÁT</button>
- <button class="stop" id="stopBtn">■ DỪNG GIÁM SÁT</button>
- <p class="small">Hãy bấm bật âm thanh trước khi bắt đầu. Khi chạy, giữ trang mở trên màn hình để nhận tín hiệu tức thời.</p>
+ <button class="enable" id="enableBtn">
+ 🔔 BẬT ÂM THANH VÀ QUYỀN THÔNG BÁO
+ </button>
+
+ <button class="start" id="startBtn">
+ ▶ BẮT ĐẦU GIÁM SÁT
+ </button>
+
+ <button class="stop" id="stopBtn">
+ ■ DỪNG GIÁM SÁT
+ </button>
+
+ <p class="small">
+ Hãy bật âm thanh trước khi giám sát.
+ Giữ trang mở trên màn hình để nhận tín hiệu.
+ </p>
 </section>
+
 <section class="card">
- <div class="label">LỊCH SỬ TÍN HIỆU MỚI</div>
- <ul id="history"><li>Chưa ghi nhận tín hiệu.</li></ul>
+ <div class="label">LỊCH SỬ TÍN HIỆU</div>
+ <ul id="history">
+ <li>Chưa ghi nhận tín hiệu.</li>
+ </ul>
 </section>
+
+<section class="card">
+ <div class="label">KIỂM TRA THUẬT TOÁN</div>
+ <div id="debug" class="debug">
+ Đang chờ dữ liệu...
+ </div>
+</section>
+
 <section class="card small">
- <b>Logic tín hiệu</b><br>
- ⇗ Xanh: trend chuyển false → true.<br>
- ⇘ Đỏ: trend chuyển true → false.<br>
- Cửa sổ highest/lowest: 30 nến, đúng theo mã Pine Script bạn gửi.<br><br>
- Ứng dụng chỉ theo dõi dữ liệu, không đặt lệnh giao dịch.
+ <b>LOGIC GIÁM SÁT</b><br>
+ ⇗ UP: trend chuyển từ false sang true.<br>
+ ⇘ DOWN: trend chuyển từ true sang false.<br>
+ Highest/Lowest: 30 nến.<br>
+ Dữ liệu: Binance Futures WebSocket.<br><br>
+ Ứng dụng chỉ theo dõi thị trường, không đặt lệnh giao dịch.
 </section>
+
 </main>
+
 <script>
 "use strict";
-const SYMBOL="btwusdt", INTERVAL="1m", LENGTH=30, MINUTE=60000;
-let ws=null, running=false, audioCtx=null, audioReady=false;
-let closedCandles=[], confirmedTrend=null, currentCandleTime=null;
-let seenSignals=new Set(), lastDataAt=0, staleTimer=null, reconnectTimer=null;
-let lastSignalText="";
 
-const el=id=>document.getElementById(id);
-function status(text,cls="yellow"){el("status").textContent=text;el("status").className="value "+cls}
-function clock(){return new Date().toLocaleTimeString("vi-VN")}
-function touchData(){lastDataAt=Date.now();el("updated").textContent=clock()}
-function fmtPrice(v){return Number(v).toLocaleString("en-US",{maximumFractionDigits:10})}
+// ========================================
+// CAU HINH
+// ========================================
+const SYMBOL = "btwusdt";
+const INTERVAL = "1m";
+const LENGTH = 30;
+const MINUTE = 60000;
+const HISTORY_LIMIT = 1000;
 
-function playTone(){
- if(!audioReady||!audioCtx)return;
- try{
-  if(audioCtx.state==="suspended") audioCtx.resume();
-  const start=audioCtx.currentTime;
-  [880,1175,880].forEach((hz,i)=>{
-   const osc=audioCtx.createOscillator(),gain=audioCtx.createGain(),t=start+i*.23;
-   osc.type="sine";osc.frequency.value=hz;
-   gain.gain.setValueAtTime(.0001,t);
-   gain.gain.exponentialRampToValueAtTime(.22,t+.025);
-   gain.gain.exponentialRampToValueAtTime(.0001,t+.19);
-   osc.connect(gain);gain.connect(audioCtx.destination);
-   osc.start(t);osc.stop(t+.2);
-  });
- }catch(e){console.warn("Audio:",e)}
+let ws = null;
+let running = false;
+
+let audioCtx = null;
+let audioReady = false;
+
+let closedCandles = [];
+let confirmedTrend = null;
+let currentCandleTime = null;
+let lastCommittedTime = 0;
+
+let seenSignals = new Set();
+
+let lastDataAt = 0;
+let staleTimer = null;
+let reconnectTimer = null;
+let reconnecting = false;
+
+let currentDebug = null;
+
+// ========================================
+// GIAO DIEN
+// ========================================
+const el = id => document.getElementById(id);
+
+function status(text, cls = "yellow") {
+ el("status").textContent = text;
+ el("status").className = "value " + cls;
 }
-async function enableAlerts(){
- try{
-  const Ctx=window.AudioContext||window.webkitAudioContext;
-  if(Ctx){audioCtx=audioCtx||new Ctx();await audioCtx.resume();audioReady=true;playTone()}
-  let p="Trình duyệt không hỗ trợ Notification API.";
-  if("Notification" in window){
-   if(Notification.permission==="default") await Notification.requestPermission();
-   p="Quyền thông báo: "+Notification.permission;
+
+function clock() {
+ return new Date().toLocaleTimeString("vi-VN");
+}
+
+function touchData() {
+ lastDataAt = Date.now();
+ el("updated").textContent = clock();
+}
+
+function fmtPrice(v) {
+ return Number(v).toLocaleString("en-US", {
+  maximumFractionDigits: 10
+ });
+}
+
+// ========================================
+// AM THANH
+// ========================================
+function playTone() {
+ if (!audioReady || !audioCtx) return;
+
+ try {
+  if (audioCtx.state === "suspended") {
+   audioCtx.resume();
   }
-  el("permission").textContent=(audioReady?"Âm thanh đã bật. ":"Không bật được âm thanh. ")+p;
- }catch(e){el("permission").textContent="Không bật được: "+e.message}
-}
-function alertSignal(direction,time){
- const up=direction==="UP",arrow=up?"⇗":"⇘";
- const msg=up?"MŨI TÊN XANH – XU HƯỚNG TĂNG":"MŨI TÊN ĐỎ – XU HƯỚNG GIẢM";
- el("signal").textContent=arrow+" "+msg;
- el("signal").className="value "+(up?"green":"red");
- lastSignalText=arrow+" "+msg;
- playTone();
- if("Notification" in window && Notification.permission==="granted"){
-  try{new Notification("Trend Levels Alert "+arrow,{body:msg+" | BTWUSDT | 1m"})}catch(e){console.warn(e)}
+
+  const start = audioCtx.currentTime;
+
+  [880, 1175, 880].forEach((hz, i) => {
+   const osc = audioCtx.createOscillator();
+   const gain = audioCtx.createGain();
+   const t = start + i * 0.23;
+
+   osc.type = "sine";
+   osc.frequency.value = hz;
+
+   gain.gain.setValueAtTime(0.0001, t);
+   gain.gain.exponentialRampToValueAtTime(0.22, t + 0.025);
+   gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.19);
+
+   osc.connect(gain);
+   gain.connect(audioCtx.destination);
+
+   osc.start(t);
+   osc.stop(t + 0.2);
+  });
+
+ } catch (e) {
+  console.warn("Audio:", e);
  }
- // iOS Safari thường không hỗ trợ navigator.vibrate.
- if(navigator.vibrate) navigator.vibrate([250,100,250]);
- const list=el("history");
- if(list.children.length===1 && list.children[0].textContent.includes("Chưa ghi")) list.innerHTML="";
- const li=document.createElement("li");
- li.className=up?"green":"red";
- li.textContent=arrow+" "+msg+" — "+new Date(time).toLocaleString("vi-VN");
- list.prepend(li);
- while(list.children.length>40)list.removeChild(list.lastChild);
-}
-function recordTransition(nextTrend,prevTrend,time){
- if(prevTrend===null||nextTrend===prevTrend)return;
- const direction=nextTrend?"UP":"DOWN";
- const key=time+"-"+direction;
- if(seenSignals.has(key))return;
- seenSignals.add(key);
- alertSignal(direction,time);
- if(seenSignals.size>500)seenSignals=new Set([...seenSignals].slice(-250));
 }
 
-// Replicates the two ordered assignments in Pine:
-// if highest == high => trend=true; then if lowest == low => trend=false.
-function trendForCandle(candle,priorCandles,prevTrend){
- const sample=priorCandles.slice(-(LENGTH-1)).concat([candle]);
- const highest=Math.max(...sample.map(x=>x.high));
- const lowest=Math.min(...sample.map(x=>x.low));
- let trend=prevTrend;
- if(candle.high===highest)trend=true;
- if(candle.low===lowest)trend=false;
- // Pine's initial var trend is na. First candle becomes false if its low is lowest.
- if(trend===null)trend=false;
- return trend;
-}
-function buildTrendFromHistory(data){
- let trend=null;
- for(let i=0;i<data.length;i++){
-  trend=trendForCandle(data[i],data.slice(0,i),trend);
+async function enableAlerts() {
+ try {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+
+  if (Ctx) {
+   audioCtx = audioCtx || new Ctx();
+   await audioCtx.resume();
+   audioReady = audioCtx.state === "running";
+   playTone();
+  }
+
+  let p = "Trình duyệt không hỗ trợ Notification API.";
+
+  if ("Notification" in window) {
+   if (Notification.permission === "default") {
+    await Notification.requestPermission();
+   }
+
+   p = "Quyền thông báo: " + Notification.permission;
+  }
+
+  el("permission").textContent =
+   (audioReady ? "Âm thanh đã bật. " : "Âm thanh chưa bật. ") + p;
+
+ } catch (e) {
+  el("permission").textContent = "Không bật được: " + e.message;
  }
+}
+
+// ========================================
+// THONG BAO TIN HIEU
+// ========================================
+function alertSignal(direction, time) {
+ const up = direction === "UP";
+ const arrow = up ? "⇗" : "⇘";
+
+ const msg = up
+  ? "MŨI TÊN XANH – XU HƯỚNG TĂNG"
+  : "MŨI TÊN ĐỎ – XU HƯỚNG GIẢM";
+
+ el("signal").textContent = arrow + " " + msg;
+ el("signal").className = "value " + (up ? "green" : "red");
+
+ playTone();
+
+ if ("Notification" in window &&
+     Notification.permission === "granted") {
+
+  try {
+   new Notification("Trend Levels Alert " + arrow, {
+    body: msg + " | BTWUSDT | 1m"
+   });
+  } catch (e) {
+   console.warn("Notification:", e);
+  }
+ }
+
+ if (navigator.vibrate) {
+  navigator.vibrate([250, 100, 250]);
+ }
+
+ const list = el("history");
+
+ if (list.children.length === 1 &&
+     list.children[0].textContent.includes("Chưa ghi")) {
+  list.innerHTML = "";
+ }
+
+ const li = document.createElement("li");
+ li.className = up ? "green" : "red";
+
+ li.textContent =
+  arrow + " " + msg + " — " +
+  new Date(time).toLocaleString("vi-VN");
+
+ list.prepend(li);
+
+ while (list.children.length > 40) {
+  list.removeChild(list.lastChild);
+ }
+}
+
+// ========================================
+// GHI NHAN CHUYEN HUONG
+// ========================================
+function recordTransition(nextTrend, prevTrend, time) {
+ if (prevTrend === null || nextTrend === null) return;
+ if (nextTrend === prevTrend) return;
+
+ const direction = nextTrend ? "UP" : "DOWN";
+ const key = time + "-" + direction;
+
+ if (seenSignals.has(key)) return;
+
+ seenSignals.add(key);
+ alertSignal(direction, time);
+
+ if (seenSignals.size > 1000) {
+  seenSignals = new Set([...seenSignals].slice(-500));
+ }
+}
+
+// ========================================
+// TINH TOAN TREND LEVELS
+// Giu nguyen thu tu dieu kien Pine:
+// 1. Highest => true
+// 2. Lowest => false
+// ========================================
+function calculateTrend(candle, priorCandles, prevTrend) {
+
+ const sample = priorCandles
+  .slice(-(LENGTH - 1))
+  .concat([candle]);
+
+ const highest = Math.max(...sample.map(x => x.high));
+ const lowest = Math.min(...sample.map(x => x.low));
+
+ const highHit = candle.high === highest;
+ const lowHit = candle.low === lowest;
+
+ let trend = prevTrend;
+
+ if (highHit) {
+  trend = true;
+ }
+
+ if (lowHit) {
+  trend = false;
+ }
+
+ return {
+  trend,
+  highHit,
+  lowHit,
+  highest,
+  lowest
+ };
+}
+
+// ========================================
+// TAO TREND TU LICH SU
+// ========================================
+function buildTrendFromHistory(data) {
+
+ let trend = null;
+
+ for (let i = 0; i < data.length; i++) {
+
+  const result = calculateTrend(
+   data[i],
+   data.slice(0, i),
+   trend
+  );
+
+  trend = result.trend;
+ }
+
  return trend;
 }
-async function loadHistory(){
- const url="https://fapi.binance.com/fapi/v1/klines?symbol=BTWUSDT&interval=1m&limit=200";
- const r=await fetch(url,{cache:"no-store"});
- if(!r.ok)throw new Error("Binance HTTP "+r.status);
- const raw=await r.json();
- const now=Date.now();
- const parsed=raw.map(k=>({time:+k[0],open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]}));
- // Keep only fully closed candles; the live candle arrives from WebSocket.
- closedCandles=parsed.filter(c=>c.time+MINUTE<=now-500);
- if(!closedCandles.length)throw new Error("Chưa tải được nến đã đóng.");
- confirmedTrend=buildTrendFromHistory(closedCandles);
- currentCandleTime=null;
+
+// ========================================
+// TAI DU LIEU LICH SU BINANCE
+// ========================================
+async function loadHistory() {
+
+ const url =
+  "https://fapi.binance.com/fapi/v1/klines" +
+  "?symbol=BTWUSDT&interval=1m&limit=" + HISTORY_LIMIT;
+
+ const r = await fetch(url, { cache: "no-store" });
+
+ if (!r.ok) {
+  throw new Error("Binance HTTP " + r.status);
+ }
+
+ const raw = await r.json();
+ const now = Date.now();
+
+ const parsed = raw.map(k => ({
+  time: Number(k[0]),
+  open: Number(k[1]),
+  high: Number(k[2]),
+  low: Number(k[3]),
+  close: Number(k[4]),
+  volume: Number(k[5])
+ }));
+
+ closedCandles = parsed.filter(c =>
+  c.time + MINUTE <= now
+ );
+
+ if (!closedCandles.length) {
+  throw new Error("Không tải được nến đã đóng.");
+ }
+
+ confirmedTrend = buildTrendFromHistory(closedCandles);
+
+ lastCommittedTime =
+  closedCandles[closedCandles.length - 1].time;
+
+ currentCandleTime = null;
+
+ el("debug").textContent =
+  "Đã tải " + closedCandles.length + " nến lịch sử." +
+  "\nTrạng thái khởi tạo: " +
+  (confirmedTrend === true ? "UP" : "DOWN") +
+  "\nNến đã đóng gần nhất: " +
+  new Date(lastCommittedTime).toLocaleString("vi-VN");
 }
-function processKline(k){
- const c={time:+k.t,open:+k.o,high:+k.h,low:+k.l,close:+k.c,volume:+k.v};
- if(currentCandleTime!==c.time)currentCandleTime=c.time;
- const liveTrend=trendForCandle(c,closedCandles,confirmedTrend);
- recordTransition(liveTrend,confirmedTrend,c.time);
- if(k.x){
-  // Commit the final state once the 1-minute candle closes.
-  confirmedTrend=liveTrend;
+
+// ========================================
+// XU LY NEN WEBSOCKET
+// ========================================
+function processKline(k) {
+
+ const c = {
+  time: Number(k.t),
+  open: Number(k.o),
+  high: Number(k.h),
+  low: Number(k.l),
+  close: Number(k.c),
+  volume: Number(k.v)
+ };
+
+ currentCandleTime = c.time;
+
+ const result = calculateTrend(
+  c,
+  closedCandles,
+  confirmedTrend
+ );
+
+ const liveTrend = result.trend;
+
+ // Tin hieu trong nen dang chay
+ recordTransition(
+  liveTrend,
+  confirmedTrend,
+  c.time
+ );
+
+ el("trend").textContent =
+  liveTrend === true ? "UP – XU HƯỚNG TĂNG" :
+  liveTrend === false ? "DOWN – XU HƯỚNG GIẢM" :
+  "CHƯA XÁC ĐỊNH";
+
+ el("trend").className =
+  "value " + (liveTrend === true ? "green" :
+  liveTrend === false ? "red" : "yellow");
+
+ currentDebug =
+  "Thời gian nến: " +
+  new Date(c.time).toLocaleTimeString("vi-VN") +
+  "\nHighest 30 nến: " + fmtPrice(result.highest) +
+  "\nLowest 30 nến: " + fmtPrice(result.lowest) +
+  "\nNến hiện tại High: " + fmtPrice(c.high) +
+  "\nNến hiện tại Low: " + fmtPrice(c.low) +
+  "\nHigh == Highest: " + result.highHit +
+  "\nLow == Lowest: " + result.lowHit +
+  "\nTrend trước: " +
+  (confirmedTrend === null ? "NA" :
+   confirmedTrend ? "UP" : "DOWN") +
+  "\nTrend hiện tại: " +
+  (liveTrend === null ? "NA" :
+   liveTrend ? "UP" : "DOWN") +
+  "\nNến đã đóng: " + (k.x ? "CÓ" : "CHƯA");
+
+ el("debug").textContent = currentDebug;
+
+ // Chi commit khi nen dong
+ if (k.x && c.time > lastCommittedTime) {
+
+  confirmedTrend = liveTrend;
+
   closedCandles.push(c);
-  if(closedCandles.length>220)closedCandles=closedCandles.slice(-220);
-  currentCandleTime=null;
+
+  if (closedCandles.length > HISTORY_LIMIT) {
+   closedCandles = closedCandles.slice(-HISTORY_LIMIT);
+  }
+
+  lastCommittedTime = c.time;
+  currentCandleTime = null;
  }
 }
-function handleMessage(raw){
- const msg=JSON.parse(raw),d=msg.data||msg;
- if(d.e==="trade"){
-  el("price").textContent=fmtPrice(d.p);
+
+// ========================================
+// NHAN DU LIEU WEBSOCKET
+// ========================================
+function handleMessage(raw) {
+
+ const msg = JSON.parse(raw);
+ const d = msg.data || msg;
+
+ if (d.e === "trade") {
+
+  el("price").textContent = fmtPrice(d.p);
   touchData();
- }else if(d.e==="kline"&&d.k){
+
+ } else if (d.e === "kline" && d.k) {
+
   processKline(d.k);
   touchData();
  }
 }
-function connect(){
- if(!running)return;
- status("ĐANG KẾT NỐI BINANCE","yellow");
- const url="wss://fstream.binance.com/stream?streams="+SYMBOL+"@trade/"+SYMBOL+"@kline_"+INTERVAL;
- ws=new WebSocket(url);
- ws.onopen=()=>{if(running)status("ĐÃ KẾT NỐI – CHỜ DỮ LIỆU","yellow")};
- ws.onmessage=e=>{
-  if(!running)return;
-  try{handleMessage(e.data);if(lastDataAt)status("ĐANG NHẬN DỮ LIỆU TRỰC TIẾP","green")}
-  catch(err){console.error(err);status("LỖI XỬ LÝ DỮ LIỆU","red")}
+
+// ========================================
+// KET NOI BINANCE
+// ========================================
+function connect() {
+
+ if (!running) return;
+
+ status("ĐANG KẾT NỐI BINANCE", "yellow");
+
+ const url =
+  "wss://fstream.binance.com/stream?streams=" +
+  SYMBOL + "@trade/" +
+  SYMBOL + "@kline_" + INTERVAL;
+
+ const socket = new WebSocket(url);
+ ws = socket;
+
+ socket.onopen = () => {
+
+  if (!running || ws !== socket) return;
+
+  status("ĐÃ KẾT NỐI – CHỜ DỮ LIỆU", "yellow");
  };
- ws.onerror=()=>{if(running)status("LỖI WEBSOCKET","red")};
- ws.onclose=()=>{
-  if(running){
-   status("MẤT KẾT NỐI – ĐANG KẾT NỐI LẠI","yellow");
-   clearTimeout(reconnectTimer);
-   reconnectTimer=setTimeout(connect,2500);
+
+ socket.onmessage = e => {
+
+  if (!running || ws !== socket) return;
+
+  try {
+   handleMessage(e.data);
+
+   if (lastDataAt) {
+    status("ĐANG NHẬN DỮ LIỆU TRỰC TIẾP", "green");
+   }
+
+  } catch (err) {
+   console.error(err);
+   status("LỖI XỬ LÝ DỮ LIỆU", "red");
   }
  };
+
+ socket.onerror = () => {
+  if (running && ws === socket) {
+   status("LỖI WEBSOCKET", "red");
+  }
+ };
+
+ socket.onclose = () => {
+
+  if (!running || ws !== socket) return;
+
+  ws = null;
+
+  status("MẤT KẾT NỐI – ĐANG ĐỒNG BỘ", "yellow");
+
+  clearTimeout(reconnectTimer);
+
+  reconnectTimer = setTimeout(async () => {
+
+   if (!running || reconnecting) return;
+
+   reconnecting = true;
+
+   try {
+    // Tai lai lich su de khong bi thieu nen
+    await loadHistory();
+
+    if (running) {
+     connect();
+    }
+
+   } catch (e) {
+    console.error("Reconnect:", e);
+    status("KHÔNG ĐỒNG BỘ ĐƯỢC LỊCH SỬ", "red");
+
+   } finally {
+    reconnecting = false;
+   }
+
+  }, 3000);
+ };
 }
-function startWatchdog(){
+
+// ========================================
+// KIEM TRA KET NOI
+// ========================================
+function startWatchdog() {
+
  clearInterval(staleTimer);
- staleTimer=setInterval(()=>{
-  if(!running)return;
-  if(!ws||ws.readyState!==WebSocket.OPEN){
-   status("CHƯA KẾT NỐI","red");return;
+
+ staleTimer = setInterval(() => {
+
+  if (!running) return;
+
+  if (!ws || ws.readyState !== WebSocket.OPEN) {
+   status("CHƯA KẾT NỐI BINANCE", "red");
+   return;
   }
-  if(!lastDataAt||Date.now()-lastDataAt>12000){
-   status("KẾT NỐI NHƯNG KHÔNG CÓ DỮ LIỆU","red");
-  }else{
-   status("ĐANG NHẬN DỮ LIỆU TRỰC TIẾP","green");
+
+  if (!lastDataAt || Date.now() - lastDataAt > 12000) {
+   status("KẾT NỐI NHƯNG KHÔNG CÓ DỮ LIỆU", "red");
+  } else {
+   status("ĐANG NHẬN DỮ LIỆU TRỰC TIẾP", "green");
   }
- },1000);
+
+ }, 1000);
 }
-async function start(){
- if(running)return;
- running=true;lastDataAt=0;seenSignals.clear();
- status("ĐANG TẢI NẾN LỊCH SỬ","yellow");
- try{
+
+// ========================================
+// BAT DAU
+// ========================================
+async function start() {
+
+ if (running) return;
+
+ running = true;
+ lastDataAt = 0;
+ seenSignals.clear();
+
+ status("ĐANG TẢI 1000 NẾN LỊCH SỬ", "yellow");
+
+ try {
+
   await loadHistory();
-  if(!running)return;
-  status("ĐANG MỞ KẾT NỐI","yellow");
-  connect();startWatchdog();
- }catch(e){
-  running=false;status("KHÔNG TẢI ĐƯỢC DỮ LIỆU","red");
-  alert("Không tải được dữ liệu Binance: "+e.message+"\nKiểm tra mạng rồi thử lại.");
+
+  if (!running) return;
+
+  status("ĐANG MỞ WEBSOCKET", "yellow");
+
+  connect();
+  startWatchdog();
+
+ } catch (e) {
+
+  running = false;
+
+  status("KHÔNG TẢI ĐƯỢC DỮ LIỆU", "red");
+
+  alert(
+   "Không tải được dữ liệu Binance: " +
+   e.message +
+   "\nKiểm tra mạng rồi thử lại."
+  );
  }
 }
-function stop(){
- running=false;clearInterval(staleTimer);clearTimeout(reconnectTimer);
- if(ws){ws.onclose=null;ws.close();ws=null}
- status("ĐÃ DỪNG GIÁM SÁT","red");
+
+// ========================================
+// DUNG
+// ========================================
+function stop() {
+
+ running = false;
+
+ clearInterval(staleTimer);
+ clearTimeout(reconnectTimer);
+
+ const old = ws;
+ ws = null;
+
+ if (old) {
+  old.onclose = null;
+  old.close();
+ }
+
+ status("ĐÃ DỪNG GIÁM SÁT", "red");
 }
-el("enableBtn").addEventListener("click",enableAlerts);
-el("startBtn").addEventListener("click",start);
-el("stopBtn").addEventListener("click",stop);
-document.addEventListener("visibilitychange",()=>{
- if(!document.hidden&&running&&lastDataAt&&Date.now()-lastDataAt>12000){
-  status("ĐANG KIỂM TRA LẠI KẾT NỐI","yellow");
+
+// ========================================
+// SU KIEN NUT BAM
+// ========================================
+el("enableBtn").addEventListener("click", enableAlerts);
+el("startBtn").addEventListener("click", start);
+el("stopBtn").addEventListener("click", stop);
+
+// ========================================
+// KHI QUAY LAI TRANG
+// ========================================
+document.addEventListener("visibilitychange", () => {
+
+ if (!document.hidden && running) {
+
+  if (!lastDataAt || Date.now() - lastDataAt > 12000) {
+   status("ĐANG KIỂM TRA LẠI DỮ LIỆU", "yellow");
+  }
  }
 });
+
 </script>
 </body>
 </html>
